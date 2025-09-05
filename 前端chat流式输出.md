@@ -16,14 +16,14 @@ async function fetchChatStream(
   messages: Message[],
   onMessage: (delta: string) => void
 ) {
-  const resp = await fetch("http://192.168.30.2:5905/v1/chat/completions", {
+  const resp = await fetch("http://xxx/v1/chat/completions", {
     method: "POST",
     headers: {
-      api_key: "acca",
+      api_key: "xxx",
       "content-type": "application/json",
     },
     body: JSON.stringify({
-      model: "dtcoder",
+      model: "xxx",
       stream: true,
       messages,
     }),
