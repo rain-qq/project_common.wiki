@@ -123,7 +123,7 @@ Mermaid图表: 集成流程图、时序图等专业图表渲染
   }
 }
 
-```bash
+```
 
 ### Dockerfile
 ```bash
