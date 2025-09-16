@@ -133,3 +133,66 @@ COPY ./nginx.conf /etc/nginx/nginx.conf ## 将nignx.conf文件复制到容器
 EXPOSE 80 ## 声明对外暴露的端口
 CMD ["nginx", "-g", "daemon off;"] ## 设置容器启动时运行的命令。nginx 启动参数 -g "daemon off;" 表示 以前台模式运行 Nginx，否则 Docker 容器会因为 Nginx 后台运行而直接退出。
 ```
+
+### index.html
+> 前端入口文件
+
+### lefthook.yml
+```bash
+# lefthook.yml
+# 前端项目通用 Git 钩子配置（格式化、Lint、类型检查、提交信息校验）
+
+# 全局日志输出控制
+skip_output:    
+  - meta
+  - success
+  - summary
+
+# 提交前钩子
+pre-commit:
+  parallel: true  # 并行执行，加快速度
+  commands:
+    # 1. 自动格式化
+    format:
+      glob: "*.{js,jsx,ts,tsx,json,md}"
+      run: npx @biomejs/biome format --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+
+    # 2. Lint 检查
+    lint:
+      glob: "*.{js,jsx,ts,tsx}"
+      run: npx @biomejs/biome lint --no-errors-on-unmatched {staged_files}
+
+    # 3. TypeScript 类型检查
+    check-types:
+      glob: "*.{ts,tsx}"
+      run: npx tsc --noEmit
+
+# 提交信息校验
+commit-msg:
+  commands:
+    commitlint:
+      run: npx commitlint --edit {1}
+      # 跳过 merge 或 rebase 的提交
+      skip: [merge, rebase]
+```
+
+### nginx.conf
+> 前端资源代理配置
+
+### package.json
+> 包管理及运行脚本
+
+### pnpm-lock.yaml
+> pnpm安装包的版本锁定，加速安装，非特殊情况建议保留
+
+### postcss.config.js
+> 对css进行增强，优化，压缩，兼容
+```bash
+export default {
+	plugins: {
+		tailwindcss: {},
+		autoprefixer: {},
+	},
+};
+```
