@@ -196,3 +196,144 @@ export default {
 	},
 };
 ```
+
+### taiwind.config.ts
+```bash
+import type { Config } from 'tailwindcss'
+
+const config: Config = {
+  content: [
+    './index.html',
+    './src/**/*.{vue,ts,tsx,js,jsx}', // 扫描这些文件里的 class
+  ],
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          lighter: '#C8FAD6',
+          light: '#54A485',
+          DEFAULT: '#08979c',
+          dark: '#11544B',
+          darker: '#004B50',
+        },
+        secondary: '#FFD700',
+      },
+      spacing: {
+        128: '32rem', // 自定义间距
+      },
+      borderRadius: {
+        '4xl': '2rem', // 自定义圆角
+      },
+      fontFamily: {
+        sans: ['Inter', 'Helvetica', 'Arial', 'sans-serif'],
+      },
+    },
+  },
+  plugins: [
+    require('@tailwindcss/forms'),   // 表单样式插件
+    require('@tailwindcss/typography'), // 富文本插件
+  ],
+}
+
+export default config
+```
+
+### tsconfig.json
+```bash
+{
+  "compilerOptions": {
+    "target": "ES2020",               // 编译后的 JS 版本，可选 ES5/ES6/ES2017/ES2020/ESNext
+    "module": "ESNext",               // 模块系统，可选 ESNext, CommonJS, AMD, UMD
+    "lib": ["DOM", "ES2020"],         // 需要引入的库，比如 DOM API、ES6/ES2020 特性
+    "allowJs": true,                  // 允许编译 JS 文件
+    "checkJs": false,                 // 是否检查 JS 文件类型
+    "jsx": "preserve",                // JSX 处理方式，可选 preserve, react, react-jsx
+    "strict": true,                   // 开启严格模式，包括 strictNullChecks、noImplicitAny 等
+    "noImplicitAny": true,            // 不允许隐式 any
+    "strictNullChecks": true,         // 严格的 null 检查
+    "moduleResolution": "node",       // 模块解析策略
+    "esModuleInterop": true,          // 支持 import xx from 'xxx' 语法
+    "forceConsistentCasingInFileNames": true, // 文件名大小写检查
+    "allowSyntheticDefaultImports": true,     // 允许从没有 default export 的模块默认导入
+    "resolveJsonModule": true,        // 可以导入 JSON 文件
+    "isolatedModules": true,          // 每个文件都是独立模块（配合 Babel 或 Vite）
+    "noEmit": true,                   // 不生成输出文件，一般用于纯检查类型
+    "skipLibCheck": true,             // 跳过声明文件类型检查，加快编译
+    "outDir": "./dist",               // 输出目录
+    "rootDir": "./src",               // 项目源代码根目录
+    "baseUrl": ".",                   // 基础路径
+    "paths": {                        // 路径别名
+      "@/*": ["src/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"], // 包含文件
+  "exclude": ["node_modules", "dist"]        // 排除文件
+}
+
+```
+
+### vite.config.ts
+```js
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tsconfigPaths from 'vite-tsconfig-paths';
+import legacy from '@vitejs/plugin-legacy';
+import { visualizer } from 'rollup-plugin-visualizer';
+import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
+
+const isProduction = process.env.NODE_ENV === 'production';
+
+export default defineConfig({
+  plugins: [
+    react(),
+    tsconfigPaths(),
+    vanillaExtractPlugin(),
+    legacy({
+      targets: ['defaults', 'not IE 11'],
+    }),
+    visualizer({
+      filename: './dist/stats.html',
+      open: true,
+      gzipSize: true,
+      brotliSize: true,
+    }),
+  ],
+  build: {
+    minify: 'esbuild',
+    sourcemap: !isProduction,
+    cssCodeSplit: true,
+    chunkSizeWarningLimit: 1500,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          // 多子应用 / 微前端优化拆分示例
+          if (id.includes('node_modules')) {
+            if (id.includes('react')) return 'vendor-react';
+            if (id.includes('lodash')) return 'vendor-lodash';
+            return 'vendor';
+          }
+        },
+      },
+    },
+    esbuild: {
+      drop: isProduction ? ['console', 'debugger'] : [],
+      legalComments: 'none',
+      target: 'esnext',
+    },
+  },
+  optimizeDeps: {
+    include: ['react', 'react-dom', 'lodash'],
+    exclude: ['some-big-lib'],
+  },
+  server: {
+    port: 3000,
+    open: true,
+  },
+  resolve: {
+    alias: {
+      '@': '/src',
+    },
+  },
+});
+
+```
