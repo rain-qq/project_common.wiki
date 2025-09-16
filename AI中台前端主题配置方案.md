@@ -1,6 +1,8 @@
-## 现有配置
+## 方案概述
+> 基于CSS-in-JS（很可能是vanilla-extract）并结合React Context的主题解决方案，同时支持Ant Design组件库的主题适配
+
+## 目录结构
 ```code
-现在的主题设置有几个配置
 taiwindcss.config.js
 theme文件夹
 - theme-provider.tsx
