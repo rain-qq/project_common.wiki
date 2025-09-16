@@ -65,3 +65,71 @@ Mermaid图表: 集成流程图、时序图等专业图表渲染
 格式自动识别: 根据内容特征自动判断是否为Markdown格式
 错误容错: 转换失败时优雅降级，保持原始内容
 实时同步: 编辑器内容变化时自动触发转换
+
+
+
+## 根目录配置文件梳理
+
+### .cursorrules文件
+> 配置cursor的代码生成规则
+
+### .env.xxx
+> 配置环境变量
+
+### .gitignore
+> git 忽略文件列表
+
+### .npmrc
+> 项目级别的npm安装配置
+
+### biome.json
+#### 常规配置
+```bash
+{
+  "$schema": "https://biomejs.dev/schemas/1.9.3/schema.json",
+  "organizeImports": {
+    "enabled": true
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "style": {
+        "noUnusedVariables": "error",
+        "useConst": "warn"
+      }
+    }
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "files": {
+    "ignore": ["dist/**", "node_modules/**"]
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "trailingComma": "all",
+      "semicolons": "always"
+    }
+  },
+  "typescript": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  }
+}
+
+```bash
+
+### Dockerfile
+```bash
+FROM nginx:1.26.3 ## 指定镜像
+COPY  ./dist /usr/share/nginx/html ## 将在宿主机中打包好的前端资源复制到容器
+COPY ./nginx.conf /etc/nginx/nginx.conf ## 将nignx.conf文件复制到容器
+EXPOSE 80 ## 声明对外暴露的端口
+CMD ["nginx", "-g", "daemon off;"] ## 设置容器启动时运行的命令。nginx 启动参数 -g "daemon off;" 表示 以前台模式运行 Nginx，否则 Docker 容器会因为 Nginx 后台运行而直接退出。
+```
